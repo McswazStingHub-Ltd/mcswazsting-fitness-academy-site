@@ -1,2 +1,5 @@
 *.backup
 .DS_Store
+
+# Local/unrelated project
+Dh-All/
