@@ -1,0 +1,55 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    name: Deploy to Cloudflare Pages
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Validate required files
+        run: |
+          set -e
+          echo "Checking for required files..."
+          test -f index.html && echo "✓ index.html found" || (echo "✗ index.html missing" && exit 1)
+          test -f styles.css && echo "✓ styles.css found" || (echo "✗ styles.css missing" && exit 1)
+          test -f script.js && echo "✓ script.js found" || (echo "✗ script.js missing" && exit 1)
+          test -f assets/logo.png && echo "✓ assets/logo.png found" || (echo "✗ assets/logo.png missing" && exit 1)
+          test -f robots.txt && echo "✓ robots.txt found" || (echo "✗ robots.txt missing" && exit 1)
+          test -f sitemap.xml && echo "✓ sitemap.xml found" || (echo "✗ sitemap.xml missing" && exit 1)
+      
+      - name: Validate asset paths in index.html
+        run: |
+          set -e
+          echo "Verifying asset paths..."
+          grep -q 'href="styles.css"' index.html && echo "✓ styles.css reference correct" || (echo "✗ styles.css reference missing" && exit 1)
+          grep -q 'src="script.js"' index.html && echo "✓ script.js reference correct" || (echo "✗ script.js reference missing" && exit 1)
+          grep -q 'href="assets/logo.png"' index.html && echo "✓ assets/logo.png reference correct" || (echo "✗ assets/logo.png reference missing" && exit 1)
+          grep -q 'src="assets/logo.png"' index.html && echo "✓ assets/logo.png image reference correct" || (echo "✗ assets/logo.png image reference missing" && exit 1)
+      
+      - name: Check for exposed secrets
+        run: |
+          set -e
+          echo "Scanning for exposed credentials..."
+          ! grep -r "CLOUDFLARE_API_TOKEN" . --include="*.html" --include="*.js" --include="*.css" --include="*.json" || (echo "✗ Potential secret exposure detected" && exit 1)
+          echo "✓ No secrets detected in source files"
+      
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          command: pages deploy . --project-name=mcswazsting-fitness-academy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  
