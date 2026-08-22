@@ -1,2 +1,6 @@
 User-agent: *
 Allow: /
+
+# TODO: Update sitemap URL with production domain before deployment
+# Example: Sitemap: https://PRODUCTION-DOMAIN/sitemap.xml
+Sitemap: https://PRODUCTION-DOMAIN/sitemap.xml
