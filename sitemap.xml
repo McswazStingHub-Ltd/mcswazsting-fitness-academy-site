@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  PRODUCTION DOMAIN CONFIGURATION REQUIRED
+  TODO: Replace "PRODUCTION-DOMAIN" below with the actual production domain
+  Example: https://mcswazsting-fitness-academy.com/
+  This file must be updated before deploying to production.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://YOUR-DOMAIN.example/</loc></url>
+  <url>
+    <loc>https://PRODUCTION-DOMAIN/</loc>
+  </url>
 </urlset>
